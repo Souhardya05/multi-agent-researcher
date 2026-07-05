@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 #model setup 
-llm = ChatMistralAI(model="open-mistral-nemo", temperature=0)
+llm = ChatMistralAI(model="ministral-8b-latest", temperature=0)
 
 
 #1st agent 
