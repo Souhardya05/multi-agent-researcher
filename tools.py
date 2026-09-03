@@ -24,13 +24,28 @@ def web_search(query : str) -> str:
     return "\n----\n".join(out)
 
 @tool
-def scrape_url(url: str) -> str:
-    """Scrape and return clean text content from a given URL for deeper reading."""
-    try:
-        resp = requests.get(url, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
-        soup = BeautifulSoup(resp.text, "html.parser")
-        for tag in soup(["script", "style", "nav", "footer"]):
-            tag.decompose()
-        return soup.get_text(separator=" ", strip=True)[:3000]
-    except Exception as e:
-        return f"Could not scrape URL: {str(e)}"
+def scrape_urls_parallel(urls: list[str]) -> str:
+    """Scrape and return clean text content from multiple URLs concurrently for deeper reading."""
+    import concurrent.futures
+    
+    def fetch_url_sync(url):
+        try:
+            resp = requests.get(url, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for tag in soup(["script", "style", "nav", "footer"]):
+                tag.decompose()
+            return soup.get_text(separator=" ", strip=True)[:3000]
+        except Exception as e:
+            return f"Could not scrape {url}: {str(e)}"
+
+    out = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+        future_to_url = {executor.submit(fetch_url_sync, url): url for url in urls}
+        for future in concurrent.futures.as_completed(future_to_url):
+            url = future_to_url[future]
+            try:
+                data = future.result()
+            except Exception as exc:
+                data = f"Could not scrape {url}: {str(exc)}"
+            out.append(f"--- CONTENT FROM {url} ---\n{data}\n")
+    return "\n".join(out)

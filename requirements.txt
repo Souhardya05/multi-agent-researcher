@@ -1,14 +1,15 @@
-# UI Framework (Required for app.py)
+# UI Framework
 streamlit>=1.35.0
 
-# Core LLM + LangChain ecosystem
+# Core AI Framework (LangChain & LangGraph)
 langchain>=0.2.0
 langchain-core>=0.2.0
 langchain-community>=0.2.0
+langgraph>=0.0.60
+
+# Model Integrations
 langchain-mistralai>=0.1.0
 
-# Mistral AI
-mistralai>=0.1.0
 
 # Tavily Search Tool
 tavily-python>=0.3.0
@@ -21,16 +22,16 @@ lxml>=5.0.0
 # Environment variables
 python-dotenv>=1.0.0
 
-# Async support (important for agents/tools)
+# Async support
 aiohttp>=3.9.0
 
-# Data handling (optional but useful in pipelines)
+# Data handling
 pandas>=2.0.0
 
 # Token counting / text utils
 tiktoken>=0.6.0
 
-# Logging / debugging (optional but recommended)
+# Logging / debugging
 rich>=13.7.0
 
 # Retry + robustness
@@ -39,8 +40,12 @@ tenacity>=8.2.0
 # JSON handling improvements
 orjson>=3.9.0
 
-# Typing support (helps in bigger projects)
+# Typing support
 pydantic>=2.5.0
 
-# Optional (for advanced parsing / HTML cleanup)
+# HTML parsing
 html5lib>=1.1
+
+# RAG support
+faiss-cpu>=1.8.0
+langchain-text-splitters>=0.2.0

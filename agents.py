@@ -2,7 +2,7 @@ from langgraph.prebuilt import create_react_agent
 from langchain_mistralai import ChatMistralAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from tools import web_search , scrape_url 
+from tools import web_search , scrape_urls_parallel 
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -22,7 +22,7 @@ def build_search_agent():
 def build_reader_agent():
     return create_react_agent(
         model = llm,
-        tools = [scrape_url]
+        tools = [scrape_urls_parallel]
     )
 
 

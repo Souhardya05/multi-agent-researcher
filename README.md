@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-An autonomous multi-agent AI research assistant that searches the web, extracts detailed information, writes comprehensive reports, and critically reviews its own output.
+An autonomous multi-agent AI research assistant that searches the web, extracts detailed information from multiple sources concurrently, streams comprehensive reports live, and critically reviews its own output. Includes an interactive RAG chat module to query your final reports!
 </p>
 
 ---
@@ -30,10 +30,10 @@ Instead of relying on a single LLM response, ResearchMind divides the research p
 
 Each agent performs one specialized task:
 
-- 🔍 Search the internet
-- 📄 Read and scrape the most relevant source
-- ✍️ Generate a detailed research report
-- 🧐 Critique and score the generated report
+- 🔍 Search the internet and retrieve relevant URLs.
+- 📄 Scrape multiple sources concurrently for deep textual context.
+- ✍️ Stream a detailed, markdown-formatted research report.
+- 🧐 Critique and score the generated report.
 
 This workflow produces reports that are significantly more structured, informative, and reliable than a single-pass LLM response.
 
@@ -41,15 +41,14 @@ This workflow produces reports that are significantly more structured, informati
 
 # ✨ Features
 
-- 🤖 Multi-Agent AI Architecture
-- 🌐 Live Web Search using Tavily
-- 📄 Intelligent Web Scraping
-- 📝 Automatically Generated Markdown Reports
-- 🧐 AI Critic with Quality Score
-- ⚡ Built using LangGraph State Machine
-- 🎯 Streamlit User Interface
-- 📚 Proper Sources & References
-- 🔄 End-to-End Autonomous Workflow
+- 🤖 **Multi-Agent AI Architecture** powered by LangGraph.
+- 🌐 **Live Web Search** using Tavily.
+- ⚡ **Parallel Multi-Source Scraping** (Reads multiple URLs concurrently using ThreadPools).
+- 📝 **Live Streaming Token Generation** (Watch your report type out live!).
+- 🧐 **AI Critic** with quality scoring and feedback.
+- 🧠 **RAG (Retrieval-Augmented Generation) Chat** to query the final report.
+- 🎨 **Premium Cyber-Glass UI** (Frosted glassmorphism, dynamic gradients, animations).
+- 📚 **Strict Anti-Hallucination Guardrails** to ensure factual fidelity.
 
 ---
 
@@ -60,18 +59,18 @@ This workflow produces reports that are significantly more structured, informati
                      │
                      ▼
           🔍 Search Agent
+                     │ (Passes URLs)
+                     ▼
+          📄 Reader Agent (Parallel Scraping)
                      │
                      ▼
-          📄 Reader Agent
+          ✍️ Writer Chain (Live Streaming)
                      │
                      ▼
-          ✍️ Writer Chain
+          🧐 Critic Chain (Live Streaming)
                      │
                      ▼
-          🧐 Critic Chain
-                     │
-                     ▼
-          Final Research Report
+          🧠 RAG Chat Module
 ```
 
 ---
@@ -81,20 +80,9 @@ This workflow produces reports that are significantly more structured, informati
 ## 1️⃣ Search Agent
 
 - Accepts the user's research topic.
+- Injects current date context to ensure timeliness.
 - Searches the web using Tavily Search.
-- Retrieves:
-  - Titles
-  - URLs
-  - Snippets
-  - Recent information
-
-Output:
-```
-Search Results
-├── Title
-├── URL
-└── Summary
-```
+- Retrieves exact source URLs, titles, and snippets.
 
 ---
 
@@ -102,15 +90,9 @@ Search Results
 
 The Reader Agent:
 
-- Selects the most relevant webpage.
-- Downloads the page.
-- Removes unnecessary HTML.
-- Extracts meaningful textual content.
-
-Technologies:
-
-- BeautifulSoup
-- Requests
+- Receives the URLs provided by the Search Agent.
+- Uses `concurrent.futures` to scrape up to 5 URLs **in parallel**.
+- Cleans and extracts meaningful textual content using BeautifulSoup.
 
 ---
 
@@ -119,9 +101,9 @@ Technologies:
 Combines:
 
 - Search results
-- Scraped webpage content
+- Deeply scraped multi-source text
 
-Then generates a well-structured markdown report containing:
+Then streams a well-structured markdown report containing:
 
 - Introduction
 - Background
@@ -157,14 +139,15 @@ Returns:
 
 | Category | Technology |
 |----------|------------|
-| Frontend | Streamlit |
+| Frontend | Streamlit (Custom CSS) |
 | Agent Framework | LangGraph |
 | LLM Framework | LangChain |
 | LLM | Mistral AI |
 | Search | Tavily API |
+| Parallel I/O | `concurrent.futures` |
 | Web Scraping | BeautifulSoup4 |
 | HTTP Requests | Requests |
-| Language | Python |
+| Vector Store | FAISS (RAG) |
 
 ---
 
@@ -173,64 +156,15 @@ Returns:
 ```
 ResearchMind/
 │
-├── app.py
-├── agents.py
-├── pipeline.py
-├── tools.py
+├── app.py             # Streamlit frontend & UI logic
+├── agents.py          # LangGraph agents and prompts
+├── pipeline.py        # CLI runner for terminal execution
+├── tools.py           # Parallel web scraper & Tavily tool
+├── rag.py             # Knowledge base and chat retrieval
 ├── requirements.txt
 ├── README.md
 └── .env
 ```
-
-### File Descriptions
-
-### `app.py`
-
-- Streamlit frontend
-- User interface
-- Displays reports
-- Displays critic feedback
-
----
-
-### `agents.py`
-
-Contains:
-
-- LangGraph workflow
-- Prompt templates
-- LLM initialization
-- Search Agent
-- Reader Agent
-- Writer Agent
-- Critic Agent
-
----
-
-### `pipeline.py`
-
-CLI runner.
-
-Useful for:
-
-- Testing
-- Debugging
-- Running the workflow without Streamlit
-
-Run:
-
-```bash
-python pipeline.py
-```
-
----
-
-### `tools.py`
-
-Contains custom LangChain tools:
-
-- Tavily Search Tool
-- BeautifulSoup Web Scraper
 
 ---
 
@@ -276,17 +210,10 @@ pip install -r requirements.txt
 
 ## 4. Configure Environment Variables
 
-Create a file named:
-
-```
-.env
-```
-
-Add:
+Create a file named `.env` and add:
 
 ```env
 MISTRAL_API_KEY=your_mistral_api_key
-
 TAVILY_API_KEY=your_tavily_api_key
 ```
 
@@ -300,8 +227,6 @@ TAVILY_API_KEY=your_tavily_api_key
 streamlit run app.py
 ```
 
----
-
 ### Terminal Mode
 
 ```bash
@@ -310,44 +235,16 @@ python pipeline.py
 
 ---
 
-# 🧪 Example Query
-
-```
-Topic:
-
-Future of Quantum Computing
-```
-
-Generated Output:
-
-```
-✔ Web Search
-
-✔ Deep Scraping
-
-✔ Research Report
-
-✔ Critic Score
-
-9.2/10
-```
-
----
-
 # 💡 Future Improvements
 
-- PDF Export
-- DOCX Export
-- Multi-source Reading
+- Human-in-the-Loop (HITL) Checkpoints (approve sources before writing)
+- Strict Fact-Checking Agent (cross-references claims against sources)
+- Multimedia Retrieval (auto-embed images/charts)
+- Data Visualization Agent (writes Python to plot charts)
+- PDF / DOCX Export
 - Citation Generation
-- Arxiv Support
-- Google Scholar Integration
-- Local LLM Support
-- Report History
-- Chat with Generated Report
-- Follow-up Question Answering
-- Vector Database Integration
-- RAG Support
+- Arxiv & Google Scholar Integration
+- Local LLM Support (Ollama)
 
 ---
 
@@ -356,25 +253,9 @@ Generated Output:
 Contributions are always welcome.
 
 1. Fork the repository
-
-2. Create a feature branch
-
-```bash
-git checkout -b feature-name
-```
-
-3. Commit your changes
-
-```bash
-git commit -m "Added new feature"
-```
-
-4. Push to GitHub
-
-```bash
-git push origin feature-name
-```
-
+2. Create a feature branch (`git checkout -b feature-name`)
+3. Commit your changes (`git commit -m "Added new feature"`)
+4. Push to GitHub (`git push origin feature-name`)
 5. Open a Pull Request
 
 ---
@@ -387,7 +268,7 @@ It helps others discover the project and motivates future improvements.
 
 ---
 
-# 👨‍💻 Author
+# 👨💻 Author
 
 **Souhardya Saha**
 
@@ -396,11 +277,3 @@ B.Tech
 Indian Institute of Technology Ropar
 
 - GitHub: https://github.com/Souhardya05
-
----
-
-# 📜 License
-
-This project is licensed under the MIT License.
-
-Feel free to use, modify, and distribute it.
