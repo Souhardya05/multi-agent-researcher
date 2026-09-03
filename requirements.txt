@@ -2,13 +2,13 @@
 streamlit>=1.35.0
 
 # Core AI Framework (LangChain & LangGraph)
-langchain>=0.2.0
-langchain-core>=0.2.0
-langchain-community>=0.2.0
-langgraph>=0.0.60
+langchain~=0.3.30
+langchain-core~=0.3.86
+langchain-community~=0.3.31
+langgraph~=0.6.11
 
 # Model Integrations
-langchain-mistralai>=0.1.0
+langchain-mistralai~=0.2.12
 
 
 # Tavily Search Tool
@@ -48,4 +48,4 @@ html5lib>=1.1
 
 # RAG support
 faiss-cpu>=1.8.0
-langchain-text-splitters>=0.2.0
+langchain-text-splitters~=0.3.11
